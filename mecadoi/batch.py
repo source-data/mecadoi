@@ -8,10 +8,12 @@ given file.
 """
 
 __all__ = [
+    "add_preprint_doi",
     "deposit",
     "parse",
 ]
 
+from copy import deepcopy
 from datetime import datetime
 from logging import getLogger
 from pathlib import Path
@@ -92,7 +94,10 @@ def _get_modification_time(file_path: str) -> datetime:
 
 
 def deposit(
-    mecas: List[ParsedFile], db: BatchDatabase, dry_run: bool = True
+    mecas: List[ParsedFile],
+    db: BatchDatabase,
+    dry_run: bool = True,
+    skip_verification: bool = False,
 ) -> Tuple[List[DepositionAttempt], List[Article]]:
     """
     Generate deposition files from the given ParsedFiles, try to send the files to the Crossref API, and store the
@@ -120,6 +125,8 @@ def deposit(
         db: The database to store the results in.
         dry_run: If True, don't actually send deposition files to the Crossref API and don't store the results in the
             database. Defaults to True.
+        skip_verification: If True, don't verify the deposition files against EEB before depositing them, e.g.
+            because the reviews are not yet on EEB. Defaults to False.
 
     Returns:
         A tuple of a list of all deposition attempts and a list of articles that were successfully deposited.
@@ -160,15 +167,21 @@ def deposit(
             deposition_attempt.status = DepositionAttempt.GenerationFailed
             continue
 
-        try:
-            verification_result = verify(deposition_attempt.deposition)[0]
-        except Exception as e:
-            LOGGER.exception(e)
-            LOGGER.error(deposition_attempt.deposition)
-            verification_result = VerificationResult(
-                preprint_doi=deposition_attempt.meca.path,
-                error=str(e),
+        if skip_verification:
+            LOGGER.warning(
+                'Skipping verification of deposition file from "%s"', meca.path
             )
+            verification_result = VerificationResult(preprint_doi=meca.path)
+        else:
+            try:
+                verification_result = verify(deposition_attempt.deposition)[0]
+            except Exception as e:
+                LOGGER.exception(e)
+                LOGGER.error(deposition_attempt.deposition)
+                verification_result = VerificationResult(
+                    preprint_doi=deposition_attempt.meca.path,
+                    error=str(e),
+                )
 
         if verification_result.error:
             if verification_result.no_dois_assigned is False:
@@ -220,8 +233,14 @@ def add_preprint_doi(
     """
     Add a preprint DOI to a file in the database.
 
+    The file is identified by its manuscript ID, which must be part of its path. It must be marked as having no
+    preprint DOI and must contain reviews. Its status is changed to `ParsedFile.Valid`, making it ready for deposition.
+
     Args:
         dry_run: If True, don't actually add DOIs to the database. Defaults to True.
+
+    Returns:
+        The updated file. On a dry run, an in-memory copy of the file with the DOI applied.
     """
     if dry_run:
         LOGGER.info("Dry run: not adding preprint DOIs to the database")
@@ -246,6 +265,10 @@ def add_preprint_doi(
         raise ValueError(
             f"Can't assign preprint DOI to file {matching_file.path} because it's not marked as having no DOI"
         )
+    if matching_file.manuscript is None or not matching_file.manuscript.review_process:
+        raise ValueError(
+            f"Can't assign preprint DOI to file {matching_file.path} because it has no reviews"
+        )
 
     if not dry_run:
         db.update_preprint_doi(matching_file, doi)
@@ -256,4 +279,8 @@ def add_preprint_doi(
             )
         return updated_files[0]
 
-    return matching_file
+    preview = deepcopy(matching_file)
+    preview.doi = doi
+    preview.manuscript.preprint_doi = doi  # type: ignore[union-attr] # checked to be not None above
+    preview.status = ParsedFile.Valid
+    return preview

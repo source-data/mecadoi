@@ -18,7 +18,9 @@ from mecadoi.crossref.verify import VerificationResult
 from mecadoi.db import DepositionAttempt, ParsedFile
 from tests.common import MecaArchiveTestCase
 from tests.test_article import DOI_FOR_REVIEWS_AND_AUTHOR_REPLIES
+from tests.test_article import PUBLICATION_DATE
 from tests.test_batch import BaseDepositTestCase, BaseParseTestCase
+from tests.test_meca import MANUSCRIPTS
 from tests.test_db import BatchDbTestCase
 
 
@@ -267,6 +269,152 @@ class DepositTestCase(BaseBatchTestCase, BaseDepositTestCase):
         )
         expected_output["dry_run"] = dry_run
         return expected_output
+
+
+@patch("mecadoi.batch.deposit_file")
+@patch("mecadoi.batch.verify")
+@patch("mecadoi.batch.get_random_doi", return_value=DOI_FOR_REVIEWS_AND_AUTHOR_REPLIES)
+@patch("mecadoi.batch.get_free_doi", return_value=DOI_FOR_REVIEWS_AND_AUTHOR_REPLIES)
+class DepositManuscriptTestCase(BaseBatchTestCase):
+    manuscript_id = "no-preprint-doi"
+    preprint_doi = "10.1101/2024.01.01.123456"
+
+    def setUp(self) -> None:
+        super().setUp()
+        self.db.insert_all(
+            [
+                ParsedFile(
+                    path=f"RC/{self.manuscript_id}.zip",
+                    received_at=PUBLICATION_DATE,
+                    manuscript=MANUSCRIPTS["no-preprint-doi"],
+                    status=ParsedFile.NoDoi,
+                )
+            ]
+        )
+
+    def run_deposit_manuscript(self, *options: str) -> Result:
+        return self.run_mecadoi_command(
+            [
+                "batch",
+                "deposit-manuscript",
+                "-o",
+                self.output_directory,
+                self.manuscript_id,
+                self.preprint_doi,
+                *options,
+            ]
+        )
+
+    def set_verification(self, verify_mock: Mock, error: Any = None) -> None:
+        verify_mock.return_value = [
+            VerificationResult(preprint_doi=self.preprint_doi, error=error)
+        ]
+
+    def test_dry_run(
+        self,
+        _get_free_doi: Mock,
+        _get_random_doi: Mock,
+        verify_mock: Mock,
+        deposit_file_mock: Mock,
+    ) -> None:
+        self.set_verification(verify_mock)
+        result = self.run_deposit_manuscript()
+        self.assertEqual(0, result.exit_code, result.output)
+
+        output = load(result.output, Loader=Loader)
+        self.assertEqual(True, output["dry_run"])
+        self.assertEqual(
+            [f"RC/{self.manuscript_id}.zip|{self.preprint_doi}"],
+            output["deposition_succeeded"],
+        )
+        verify_mock.assert_called_once()
+        deposit_file_mock.assert_not_called()
+        self.assertEqual([], self.db.fetch_parsed_files_with_doi(self.preprint_doi))
+        self.assertEqual([], self.db.fetch_all(DepositionAttempt))
+
+    def test_deposit(
+        self,
+        _get_free_doi: Mock,
+        _get_random_doi: Mock,
+        verify_mock: Mock,
+        deposit_file_mock: Mock,
+    ) -> None:
+        self.set_verification(verify_mock)
+        result = self.run_deposit_manuscript("--no-dry-run")
+        self.assertEqual(0, result.exit_code, result.output)
+
+        output = load(result.output, Loader=Loader)
+        self.assertEqual(
+            [f"RC/{self.manuscript_id}.zip|{self.preprint_doi}"],
+            output["deposition_succeeded"],
+        )
+        verify_mock.assert_called_once()
+        deposit_file_mock.assert_called_once()
+        self.assertIn(self.preprint_doi, deposit_file_mock.call_args.args[0])
+
+        files = self.db.fetch_parsed_files_with_doi(self.preprint_doi)
+        self.assertEqual(1, len(files))
+        self.assertEqual(ParsedFile.Valid, files[0].status)
+        attempts = self.db.fetch_all(DepositionAttempt)
+        self.assertEqual(1, len(attempts))
+        self.assertEqual(DepositionAttempt.Succeeded, attempts[0].status)
+        self.assertTrue(
+            Path(f"{self.output_directory}/deposited/{output['id']}.yml").exists()
+        )
+
+    def test_verification_fails(
+        self,
+        _get_free_doi: Mock,
+        _get_random_doi: Mock,
+        verify_mock: Mock,
+        deposit_file_mock: Mock,
+    ) -> None:
+        self.set_verification(verify_mock, error="not on EEB")
+        result = self.run_deposit_manuscript("--no-dry-run")
+        self.assertEqual(0, result.exit_code, result.output)
+
+        output = load(result.output, Loader=Loader)
+        self.assertIn("deposition_verification_failed", output)
+        deposit_file_mock.assert_not_called()
+
+    def test_skip_verification(
+        self,
+        _get_free_doi: Mock,
+        _get_random_doi: Mock,
+        verify_mock: Mock,
+        deposit_file_mock: Mock,
+    ) -> None:
+        self.set_verification(verify_mock, error="not on EEB")
+        result = self.run_deposit_manuscript("--no-dry-run", "--skip-verification")
+        self.assertEqual(0, result.exit_code, result.output)
+
+        output = load(result.output, Loader=Loader)
+        self.assertEqual(True, output["skip_verification"])
+        self.assertIn("deposition_succeeded", output)
+        verify_mock.assert_not_called()
+        deposit_file_mock.assert_called_once()
+
+    def test_unknown_manuscript(
+        self,
+        _get_free_doi: Mock,
+        _get_random_doi: Mock,
+        verify_mock: Mock,
+        deposit_file_mock: Mock,
+    ) -> None:
+        result = self.run_mecadoi_command(
+            [
+                "batch",
+                "deposit-manuscript",
+                "-o",
+                self.output_directory,
+                "RC-0000-00000",
+                self.preprint_doi,
+                "--no-dry-run",
+            ]
+        )
+        self.assertNotEqual(0, result.exit_code)
+        self.assertIn("RC-0000-00000", result.output)
+        deposit_file_mock.assert_not_called()
 
 
 class PruneTestCase(BaseBatchTestCase):

@@ -10,7 +10,12 @@ from typing import Any, Dict, List, Optional
 from uuid import uuid4
 import click
 from yaml import dump
-from mecadoi.batch import deposit as batch_deposit, parse as batch_parse
+from mecadoi.article import Article
+from mecadoi.batch import (
+    add_preprint_doi,
+    deposit as batch_deposit,
+    parse as batch_parse,
+)
 from mecadoi.config import DB_URL
 from mecadoi.db import BatchDatabase, DepositionAttempt, ParsedFile
 
@@ -195,16 +200,91 @@ def deposit(
     result["id"] = id_batch_run
     result["dry_run"] = dry_run
 
-    if successfully_deposited_articles:
-        deposition_output_dir = f"{output_dir}/deposited"
-        try:
-            mkdir(deposition_output_dir)
-        except FileExistsError:
-            pass
-        with open(f"{deposition_output_dir}/{id_batch_run}.yml", "w") as f:
-            dump([asdict(article) for article in successfully_deposited_articles], f)
+    write_deposited_articles(output_dir, id_batch_run, successfully_deposited_articles)
 
     click.echo(output(result), nl=False)
+
+
+@click.command()
+@click.argument("manuscript-id")
+@click.argument("preprint-doi")
+@click.option(
+    "-o",
+    "--output-dir",
+    required=True,
+    type=click.Path(exists=True, file_okay=False, dir_okay=True, writable=True),
+    help="The directory to which a file with information about a successful deposition attempt is written.",
+)
+@click.option(
+    "--dry-run/--no-dry-run",
+    default=True,
+    help="Only show what would happen / actually update the database and create DOIs. DEFAULT: `--dry-run`",
+)
+@click.option(
+    "--skip-verification",
+    is_flag=True,
+    default=False,
+    help="Don't verify the reviews and replies against EEB before depositing, e.g. if they're not on EEB yet.",
+)
+def deposit_manuscript(
+    manuscript_id: str,
+    preprint_doi: str,
+    output_dir: str,
+    dry_run: bool = True,
+    skip_verification: bool = False,
+) -> None:
+    """
+    Add a preprint DOI to a MECA archive that had none, then create DOIs for its reviews and replies.
+
+    The MECA archive is identified by `MANUSCRIPT_ID`, which must be part of its file path, e.g.
+    `RC-2024-01234`. It must have been parsed without a preprint DOI and must contain reviews.
+    `PREPRINT_DOI` is the DOI of the preprint that was reviewed, e.g. `10.1101/2024.01.01.123456`.
+
+    The preprint DOI is saved to the MECADOI database and a deposition is attempted immediately,
+    exactly as in `batch deposit`. Output and output files have the same format as `batch deposit`.
+
+    By default, the DOIs to be created are verified against EEB first. Pass `--skip-verification`
+    to deposit DOIs even if the reviews are not (yet) on EEB. Note that the review DOIs then
+    resolve to EEB pages that may not exist yet.
+
+    NOTE: By default, this command will *not* create any DOIs or update the MECADOI database. Pass
+    the `--no-dry-run` option to actually save the preprint DOI and execute the irreversible deposition.
+    """
+    batch_db = BatchDatabase(DB_URL)
+    try:
+        parsed_file = add_preprint_doi(
+            manuscript_id, preprint_doi, batch_db, dry_run=dry_run
+        )
+    except ValueError as e:
+        raise click.ClickException(str(e))
+
+    deposition_attempts, successfully_deposited_articles = batch_deposit(
+        [parsed_file], batch_db, dry_run=dry_run, skip_verification=skip_verification
+    )
+
+    result = group_deposition_attempts_by_status(deposition_attempts, dry_run=dry_run)
+    id_batch_run = str(uuid4())
+    result["id"] = id_batch_run
+    result["dry_run"] = dry_run
+    result["skip_verification"] = skip_verification
+
+    write_deposited_articles(output_dir, id_batch_run, successfully_deposited_articles)
+
+    click.echo(output(result), nl=False)
+
+
+def write_deposited_articles(
+    output_dir: str, id_batch_run: str, articles: List[Article]
+) -> None:
+    if not articles:
+        return
+    deposition_output_dir = f"{output_dir}/deposited"
+    try:
+        mkdir(deposition_output_dir)
+    except FileExistsError:
+        pass
+    with open(f"{deposition_output_dir}/{id_batch_run}.yml", "w") as f:
+        dump([asdict(article) for article in articles], f)
 
 
 def group_deposition_attempts_by_status(

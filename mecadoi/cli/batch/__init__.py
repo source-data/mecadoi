@@ -1,5 +1,5 @@
 import click
-from .commands import deposit, ls, parse, prune
+from .commands import deposit, deposit_manuscript, ls, parse, prune
 
 
 @click.group()
@@ -14,6 +14,7 @@ def batch() -> None:
 
 
 batch.add_command(deposit)
+batch.add_command(deposit_manuscript)
 batch.add_command(ls)
 batch.add_command(parse)
 batch.add_command(prune)

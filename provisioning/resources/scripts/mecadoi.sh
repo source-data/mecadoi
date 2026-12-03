@@ -69,6 +69,13 @@ cmd_retry_deposit() {
     _execute_batch_command deposit -o "${batch_dir}" --no-dry-run --retry-failed
 }
 
+# Manual use only: add a preprint DOI to a MECA archive that had none and deposit its review DOIs.
+# Usage: mecadoi.sh deposit_manuscript <manuscript id> <preprint doi> [--skip-verification] [--no-dry-run]
+cmd_deposit_manuscript() {
+    echo "$(date) Batch deposit manuscript $@"
+    _execute_batch_command deposit-manuscript -o "${batch_dir}" "$@"
+}
+
 cmd_prune() {
     echo "$(date) Batch prune"
     _execute_batch_command prune --no-dry-run

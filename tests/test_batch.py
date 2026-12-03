@@ -307,6 +307,28 @@ class DepositTestCase(BaseDepositTestCase):
         self.assert_deposition_attempts_in_db([])
         deposit_file_mock.assert_not_called()
 
+    def test_depositing_without_verification(
+        self,
+        _get_free_doi: Mock,
+        verify_mock: Mock,
+        deposit_file_mock: Mock,
+    ) -> None:
+        """Verifies that skip_verification deposits without verifying against EEB, even if verification would fail."""
+        verify_mock.return_value = [
+            VerificationResult(preprint_doi="preprint_doi", error="not on EEB")
+        ]
+        actual_deposition_attempts, actual_articles = deposit(
+            self.parsed_files, self.db, dry_run=False, skip_verification=True
+        )
+        expected_deposition_attempts = self.expected_deposition_attempts()
+        self.assert_deposition_attempts_equal(
+            expected_deposition_attempts, actual_deposition_attempts
+        )
+        self.assertEqual(self.expected_articles, actual_articles)
+        verify_mock.assert_not_called()
+        self.assertEqual(len(self.parsed_files), len(deposit_file_mock.mock_calls))
+        self.assert_deposition_attempts_in_db(expected_deposition_attempts)
+
     def test_depositing_invalid_parsed_files(
         self,
         _verify: Mock,
@@ -364,6 +386,12 @@ class AddPreprintDoiTestCase(BaseBatchTestCase):
                     path="invalid-meca.zip",
                     received_at=PUBLICATION_DATE,
                     status=ParsedFile.Invalid,
+                ),
+                ParsedFile(
+                    path="no-doi-no-reviews.zip",
+                    received_at=PUBLICATION_DATE,
+                    manuscript=MANUSCRIPTS["no-reviews"],
+                    status=ParsedFile.NoDoi,
                 ),
             ]
             + [
@@ -424,12 +452,30 @@ class AddPreprintDoiTestCase(BaseBatchTestCase):
             [],
             "No existing file with that DOI",
         )
-        add_preprint_doi(manuscript_id, doi, self.db, dry_run=True)
+        preview = add_preprint_doi(manuscript_id, doi, self.db, dry_run=True)
         self.assertEqual(
             self.db.fetch_parsed_files_with_doi(doi),
             [],
             "Dry run should not update the database",
         )
+        self.assertEqual(preview.doi, doi, "Dry run returns file with DOI applied")
+        self.assertEqual(
+            preview.manuscript.preprint_doi if preview.manuscript else None, doi
+        )
+        self.assertEqual(preview.status, ParsedFile.Valid)
+        self.assertIsNotNone(preview.id)
+
+    def test_update_preprint_doi_no_reviews(self) -> None:
+        """Verifies that a preprint DOI can't be added to a file without reviews."""
+        manuscript_id = "no-doi-no-reviews"
+        doi = "10.1234/updated-doi"
+
+        for dry_run in [True, False]:
+            with self.subTest(dry_run=dry_run):
+                with self.assertRaises(ValueError) as context:
+                    add_preprint_doi(manuscript_id, doi, self.db, dry_run=dry_run)
+                self.assertIn("no reviews", str(context.exception))
+                self.assertEqual(self.db.fetch_parsed_files_with_doi(doi), [])
 
     def test_update_preprint_doi_no_matching_files(self) -> None:
         """Verifies that adding a preprint DOI with no matching files is a no-op."""
