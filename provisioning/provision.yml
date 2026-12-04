@@ -12,6 +12,8 @@
     batch_dir: '{{ sync_user_home_dir }}/batch'
     logs_dir: '{{ sync_user_home_dir }}/logs'
     s3_bucket_name: mecadoi-archives
+    # Debian 13's default Python
+    python_bin: python3.13
 
   tasks:
   - name: Update system
@@ -33,9 +35,11 @@
       - curl
       - htop
       - make
+      - mutt
       - python3
       - python3-pip
       - python3-venv
+      - rsync
       - unzip
       - vim
       - wget
@@ -123,11 +127,22 @@
       group: '{{ sync_user }}'
       mode: u=rwx,g=r,o=r
 
+  - name: Check whether the virtualenv was built with the current Python
+    ansible.builtin.stat:
+      path: '{{ code_dir }}/.venv/bin/{{ python_bin }}'
+    register: venv_python
+
+  - name: Remove a virtualenv built with another Python (e.g. after a Debian release upgrade)
+    ansible.builtin.file:
+      path: '{{ code_dir }}/.venv'
+      state: absent
+    when: not venv_python.stat.exists
+
   - name: Install specified python requirements in indicated (virtualenv)
     ansible.builtin.pip:
       requirements: '{{ code_dir }}/requirements/base.txt'
       virtualenv: '{{ code_dir }}/.venv'
-      virtualenv_command: /usr/bin/python3.9 -m venv
+      virtualenv_command: '/usr/bin/{{ python_bin }} -m venv'
 
   - name: Set up cron job for syncing the storage box
     become: yes

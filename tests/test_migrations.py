@@ -1,7 +1,6 @@
 from io import StringIO
 from importlib import reload
 from pathlib import Path
-from typing import cast
 from unittest.mock import patch
 import alembic.config
 import sys
@@ -25,15 +24,15 @@ class DatabaseTestCase(BatchDbTestCase):
 
     def migrate_to(self, revision: str) -> None:
         command_line_args = ["upgrade", revision]
-        alembic.config.CommandLine().main(argv=command_line_args)  # type: ignore[no-untyped-call]
+        alembic.config.CommandLine().main(argv=command_line_args)
 
     def get_current_db_revision(self) -> str:
         with patch("sys.stdout", new_callable=StringIO) as stdout_mock:
             reload(alembic.config)
             self.assertEqual(StringIO, type(sys.stdout))
 
-            alembic.config.CommandLine().main(argv=["current"])  # type: ignore[no-untyped-call]
-            command_output = cast("StringIO", stdout_mock).getvalue()
+            alembic.config.CommandLine().main(argv=["current"])
+            command_output = stdout_mock.getvalue()
             current_revision = command_output.strip().removesuffix(" (head)")
 
         reload(alembic.config)

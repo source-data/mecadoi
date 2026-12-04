@@ -70,7 +70,7 @@ def verify(deposition_file: str) -> List[VerificationResult]:
             )
         preprint_doi = reviewed_article_relationships[0].inter_work_relation.value
         reviews_by_preprint_doi.setdefault(preprint_doi, ([], None))
-        (reviews, author_reply) = reviews_by_preprint_doi[preprint_doi]
+        reviews, author_reply = reviews_by_preprint_doi[preprint_doi]
 
         if review.type == "referee-report":
             reviews.append(review)

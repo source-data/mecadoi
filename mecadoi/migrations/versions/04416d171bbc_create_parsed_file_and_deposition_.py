@@ -5,11 +5,11 @@ Revises:
 Create Date: 2022-07-28 09:04:44.944476
 
 """
+
 from alembic import op
 import sqlalchemy as sa
 
 from mecadoi.db import Yaml
-
 
 # revision identifiers, used by Alembic.
 revision = "04416d171bbc"

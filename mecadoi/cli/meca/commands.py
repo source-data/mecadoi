@@ -82,9 +82,9 @@ def reviews(meca_archive: str) -> None:
                     ),
                 }
 
-            revision_rounds_info[
-                f"Revision round {revision_round.revision_id}"
-            ] = revision_round_info
+            revision_rounds_info[f"Revision round {revision_round.revision_id}"] = (
+                revision_round_info
+            )
         click.echo(dump(revision_rounds_info, width=150), nl=False)
 
 

@@ -48,12 +48,14 @@ class BaseParseTestCase(MecaArchiveTestCase, BaseBatchTestCase):
             ParsedFile(
                 path=self.get_meca_archive_path(meca_name),
                 received_at=datetime.now(),
-                manuscript=MANUSCRIPTS[meca_name]
-                if status != ParsedFile.Invalid
-                else None,
-                doi=MANUSCRIPTS[meca_name].preprint_doi
-                if status != ParsedFile.Invalid
-                else None,
+                manuscript=(
+                    MANUSCRIPTS[meca_name] if status != ParsedFile.Invalid else None
+                ),
+                doi=(
+                    MANUSCRIPTS[meca_name].preprint_doi
+                    if status != ParsedFile.Invalid
+                    else None
+                ),
                 status=status,
             )
             for status, meca_names in meca_names_by_status.items()

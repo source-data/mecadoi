@@ -31,9 +31,9 @@ Requirements
 ^^^^^^^^^^^^
 
 #. An FTP server: must be accessible via SSH under the hostname `mecadoi-ftp`
-#. A Debian 11 server: must be accessible via SSH under the hostname `mecadoi` with the `root` user
+#. A Debian 13 server: must be accessible via SSH under the hostname `mecadoi` with the `root` user
 #. An S3 bucket with the name `mecadoi-archives` and the credentials for an AWS user account with write permissions to that bucket.
-#. On your local machine: `python` (>= 3.9), `pip`
+#. On your local machine: `python` (>= 3.13), `pip`
 
 Provisioning
 ^^^^^^^^^^^^

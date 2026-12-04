@@ -18,14 +18,13 @@ from sqlalchemy import (
     select,
     text,
 )
-from sqlalchemy.orm import registry, relationship, Session  # type: ignore[attr-defined] # it does have this attribute
+from sqlalchemy.orm import registry, relationship, Session
 from sqlalchemy.orm.attributes import flag_modified
 from sqlalchemy.types import TypeDecorator
 from typing import Any, List, Optional
 from yaml import dump, load, Loader
 
 from mecadoi.meca import Manuscript
-
 
 mapper_registry = registry()
 
@@ -193,14 +192,14 @@ class BatchDatabase:
 
     def insert_all(self, objects: Any) -> None:
         """Insert all given objects into the database."""
-        with self.session() as session:  # type: ignore[attr-defined] # it does have this attribute
+        with self.session() as session:
             with session.begin():
                 # Deep-copying keeps the original objects transient, i.e. not associated with the database. Otherwise
                 # SQLAlchemy's ORM kicks in and might raise errors if modifying the passed-in objects.
                 session.add_all(deepcopy(objects))
 
     def _fetch_rows(self, statement: Any) -> Any:
-        with self.session() as session:  # type: ignore[attr-defined] # it does have this attribute
+        with self.session() as session:
             rows = session.execute(statement).all()
             return rows
 
@@ -215,7 +214,7 @@ class BatchDatabase:
 
     def fetch_parsed_files_with_doi(self, doi: str) -> List[ParsedFile]:
         return self._fetch_parsed_files(
-            select(ParsedFile).filter(ParsedFile.doi == doi)  # type: ignore
+            select(ParsedFile).filter(ParsedFile.doi == doi)
         )
 
     def fetch_parsed_files_with_manuscript_id(
@@ -230,10 +229,10 @@ class BatchDatabase:
     ) -> List[ParsedFile]:
         """Fetch all parsed files in the database between the given dates."""
         return self._fetch_parsed_files(
-            select(ParsedFile)  # type: ignore
+            select(ParsedFile)
             .filter(
-                ParsedFile.received_at > after,
-                ParsedFile.received_at < before,
+                ParsedFile.received_at > after,  # type: ignore[misc]
+                ParsedFile.received_at < before,  # type: ignore[misc]
             )
             .order_by(ParsedFile.id)
         )
@@ -244,10 +243,10 @@ class BatchDatabase:
         """Fetch all parsed files in the database that are ready to be deposited."""
         ids_parsed_files_with_deposition_attempt = select(DepositionAttempt.id_parsed_file)  # type: ignore
         return self._fetch_parsed_files(
-            select(ParsedFile)  # type: ignore
+            select(ParsedFile)
             .filter(
-                ParsedFile.received_at > after,
-                ParsedFile.received_at < before,
+                ParsedFile.received_at > after,  # type: ignore[misc]
+                ParsedFile.received_at < before,  # type: ignore[misc]
                 ParsedFile.id.not_in(ids_parsed_files_with_deposition_attempt),  # type: ignore
                 ParsedFile.status == ParsedFile.Valid,
             )
@@ -269,10 +268,10 @@ class BatchDatabase:
             ")"
         )
         return self._fetch_parsed_files(
-            select(ParsedFile)  # type: ignore
+            select(ParsedFile)
             .filter(
-                ParsedFile.received_at > after,
-                ParsedFile.received_at < before,
+                ParsedFile.received_at > after,  # type: ignore[misc]
+                ParsedFile.received_at < before,  # type: ignore[misc]
                 ParsedFile.id.in_(ids_parsed_files_with_failed_deposition_attempts),  # type: ignore
             )
             .order_by(ParsedFile.id)
@@ -280,12 +279,12 @@ class BatchDatabase:
 
     def mark_doi_as_used(self, doi: str, resource: str) -> None:
         used_doi = UsedDoi(doi=doi, resource=resource, claimed_at=datetime.now())
-        with self.session() as session:  # type: ignore[attr-defined] # it does have this attribute
+        with self.session() as session:
             with session.begin():
                 session.add(deepcopy(used_doi))
 
     def update_preprint_doi(self, parsed_file: ParsedFile, doi: str) -> None:
-        with self.session() as session:  # type: ignore[attr-defined] # it does have this attribute
+        with self.session() as session:
             with session.begin():
                 updated_file = deepcopy(parsed_file)
                 if updated_file.manuscript is None:
@@ -294,7 +293,7 @@ class BatchDatabase:
                     )
                 updated_file.doi = doi
                 updated_file.manuscript.preprint_doi = doi
-                flag_modified(updated_file, "manuscript")  # type: ignore[no-untyped-call]
+                flag_modified(updated_file, "manuscript")
                 if updated_file.status == ParsedFile.NoDoi:
                     updated_file.status = ParsedFile.Valid
                 session.add(updated_file)

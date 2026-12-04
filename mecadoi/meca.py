@@ -139,11 +139,13 @@ def parse_meca_archive(path_to_archive: Union[str, Path]) -> Manuscript:
             article_xml.find("front/journal-meta/journal-title-group/journal-title")
         ),
         review_process=review_process,
-        text={
-            "abstract": _text(abstract_node),
-        }
-        if abstract_node is not None
-        else {},
+        text=(
+            {
+                "abstract": _text(abstract_node),
+            }
+            if abstract_node is not None
+            else {}
+        ),
         title=_text(article_xml.find("front/article-meta/title-group/article-title")),
     )
 
@@ -191,12 +193,14 @@ def _get_review_process(
                     start=1,
                 )
             ],
-            author_reply=AuthorReply(
-                authors=article_authors,
-                text={},
-            )
-            if author_reply_present
-            else None,
+            author_reply=(
+                AuthorReply(
+                    authors=article_authors,
+                    text={},
+                )
+                if author_reply_present
+                else None
+            ),
         )
         review_process.append(revision_round)
     return review_process
@@ -221,12 +225,15 @@ def _get_authors(contrib_group_xml: Any, contrib_type: str) -> List[Author]:
             Author(
                 given_name=_text(author_xml.find("name/given-names")),
                 surname=_text(author_xml.find("name/surname")),
-                orcid=Orcid(
-                    id=_text(orcid_xml),
-                    is_authenticated=orcid_xml.get("specific-use") == "authenticated",
-                )
-                if orcid_xml is not None
-                else None,
+                orcid=(
+                    Orcid(
+                        id=_text(orcid_xml),
+                        is_authenticated=orcid_xml.get("specific-use")
+                        == "authenticated",
+                    )
+                    if orcid_xml is not None
+                    else None
+                ),
                 is_corresponding_author=author_xml.get("corresp") == "yes",
                 institutions=_get_institutions(contrib_group_xml, author_xml),
             )

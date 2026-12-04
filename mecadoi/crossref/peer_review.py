@@ -86,7 +86,7 @@ def generate_peer_review_deposition(articles: List[Article]) -> str:
     )
 
     serializer = XmlSerializer(
-        config=SerializerConfig(pretty_print=True, xml_declaration=False)
+        config=SerializerConfig(indent="  ", xml_declaration=False)
     )
     namespaces = {
         "": "http://www.crossref.org/schema/5.3.1",
@@ -190,11 +190,7 @@ def _create_institution(institution: MecadoiInstitution) -> CrossrefInstitution:
     place = (
         f"{city}, {country}"
         if city and country
-        else city
-        if city
-        else country
-        if country
-        else None
+        else city if city else country if country else None
     )
     return CrossrefInstitution(
         institution_name=institution.name,

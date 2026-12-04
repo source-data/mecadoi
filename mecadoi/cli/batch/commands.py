@@ -362,9 +362,8 @@ def prune(dry_run: bool = True) -> None:
     actually execute the deletions.
     """
     batch_db = BatchDatabase(DB_URL)
-    to_delete = set(
-        [path for path in batch_db.fetch_all(ParsedFile.path) if Path(path).exists()]
-    )
+    parsed_paths = batch_db.fetch_all(ParsedFile.path)  # type: ignore[misc]
+    to_delete = set([path for path in parsed_paths if Path(path).exists()])
 
     deletion_failed = set()
     if not dry_run:

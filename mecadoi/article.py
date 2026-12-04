@@ -114,16 +114,18 @@ def from_meca_manuscript(
                     )
                     for review in revision_round.reviews
                 ],
-                author_reply=AuthorReply(
-                    authors=revision_round.author_reply.authors,
-                    text=revision_round.author_reply.text,
-                    doi=doi_generator(
-                        f"{article_doi} - {revision_round.revision_id} - author reply"
-                    ),
-                    publication_date=review__process_publication_date,
-                )
-                if revision_round.author_reply
-                else None,
+                author_reply=(
+                    AuthorReply(
+                        authors=revision_round.author_reply.authors,
+                        text=revision_round.author_reply.text,
+                        doi=doi_generator(
+                            f"{article_doi} - {revision_round.revision_id} - author reply"
+                        ),
+                        publication_date=review__process_publication_date,
+                    )
+                    if revision_round.author_reply
+                    else None
+                ),
             )
             for revision_round in manuscript.review_process
         ],
