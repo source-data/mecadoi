@@ -45,14 +45,15 @@
 <li><p><a class="reference internal" href="#python-m-mecadoi-batch" id="id2">batch</a></p>
 <ul>
 <li><p><a class="reference internal" href="#python-m-mecadoi-batch-deposit" id="id3">deposit</a></p></li>
-<li><p><a class="reference internal" href="#python-m-mecadoi-batch-parse" id="id4">parse</a></p></li>
-<li><p><a class="reference internal" href="#python-m-mecadoi-batch-prune" id="id5">prune</a></p></li>
+<li><p><a class="reference internal" href="#python-m-mecadoi-batch-deposit-manuscript" id="id4">deposit-manuscript</a></p></li>
+<li><p><a class="reference internal" href="#python-m-mecadoi-batch-parse" id="id5">parse</a></p></li>
+<li><p><a class="reference internal" href="#python-m-mecadoi-batch-prune" id="id6">prune</a></p></li>
 </ul>
 </li>
-<li><p><a class="reference internal" href="#python-m-mecadoi-meca" id="id6">meca</a></p>
+<li><p><a class="reference internal" href="#python-m-mecadoi-meca" id="id7">meca</a></p>
 <ul>
-<li><p><a class="reference internal" href="#python-m-mecadoi-meca-info" id="id7">info</a></p></li>
-<li><p><a class="reference internal" href="#python-m-mecadoi-meca-reviews" id="id8">reviews</a></p></li>
+<li><p><a class="reference internal" href="#python-m-mecadoi-meca-info" id="id8">info</a></p></li>
+<li><p><a class="reference internal" href="#python-m-mecadoi-meca-reviews" id="id9">reviews</a></p></li>
 </ul>
 </li>
 </ul>
@@ -134,6 +135,56 @@ the <cite>–no-dry-run</cite> option to actually execute the irreversible depos
 <dt class="sig sig-object std" id="cmdoption-python-m-mecadoi-batch-deposit-b">
 <span id="cmdoption-python-m-mecadoi-batch-deposit-before"></span><span class="sig-name descname"><span class="pre">-b</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--before</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;before&gt;</span></span><a class="headerlink" href="#cmdoption-python-m-mecadoi-batch-deposit-b" title="Permalink to this definition">¶</a></dt>
 <dd><p>Only attempt to deposit DOIs for MECA archives that were received before this date. Example: 2022-10-01</p>
+</dd></dl>
+
+</section>
+<section id="python-m-mecadoi-batch-deposit-manuscript">
+<h4>deposit-manuscript<a class="headerlink" href="#python-m-mecadoi-batch-deposit-manuscript" title="Permalink to this heading">¶</a></h4>
+<p>Add a preprint DOI to a MECA archive that had none, then create DOIs for its reviews and replies.</p>
+<p>The MECA archive is identified by <cite>MANUSCRIPT_ID</cite>, which must be part of its file path, e.g.
+<cite>RC-2024-01234</cite>. It must have been parsed without a preprint DOI and must contain reviews.
+<cite>PREPRINT_DOI</cite> is the DOI of the preprint that was reviewed, e.g. <cite>10.1101/2024.01.01.123456</cite>.</p>
+<p>The preprint DOI is saved to the MECADOI database and a deposition is attempted immediately,
+exactly as in <cite>batch deposit</cite>. Output and output files have the same format as <cite>batch deposit</cite>.</p>
+<p>By default, the DOIs to be created are verified against EEB first. Pass <cite>–skip-verification</cite>
+to deposit DOIs even if the reviews are not (yet) on EEB. Note that the review DOIs then
+resolve to EEB pages that may not exist yet.</p>
+<p>NOTE: By default, this command will <em>not</em> create any DOIs or update the MECADOI database. Pass
+the <cite>–no-dry-run</cite> option to actually save the preprint DOI and execute the irreversible deposition.</p>
+<div class="highlight-shell notranslate"><div class="highlight"><pre><span></span>python -m mecadoi batch deposit-manuscript <span class="o">[</span>OPTIONS<span class="o">]</span> MANUSCRIPT_ID
+                                           PREPRINT_DOI
+</pre></div>
+</div>
+<p class="rubric">Options</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-python-m-mecadoi-batch-deposit-manuscript-o">
+<span id="cmdoption-python-m-mecadoi-batch-deposit-manuscript-output-dir"></span><span class="sig-name descname"><span class="pre">-o</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--output-dir</span></span><span class="sig-prename descclassname"> <span class="pre">&lt;output_dir&gt;</span></span><a class="headerlink" href="#cmdoption-python-m-mecadoi-batch-deposit-manuscript-o" title="Permalink to this definition">¶</a></dt>
+<dd><p><strong>Required</strong> The directory to which a file with information about a successful deposition attempt is written.</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-python-m-mecadoi-batch-deposit-manuscript-dry-run">
+<span id="cmdoption-python-m-mecadoi-batch-deposit-manuscript-no-dry-run"></span><span class="sig-name descname"><span class="pre">--dry-run</span></span><span class="sig-prename descclassname"></span><span class="sig-prename descclassname"><span class="pre">,</span> </span><span class="sig-name descname"><span class="pre">--no-dry-run</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-python-m-mecadoi-batch-deposit-manuscript-dry-run" title="Permalink to this definition">¶</a></dt>
+<dd><p>Only show what would happen / actually update the database and create DOIs. DEFAULT: <cite>–dry-run</cite></p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-python-m-mecadoi-batch-deposit-manuscript-skip-verification">
+<span class="sig-name descname"><span class="pre">--skip-verification</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-python-m-mecadoi-batch-deposit-manuscript-skip-verification" title="Permalink to this definition">¶</a></dt>
+<dd><p>Don’t verify the reviews and replies against EEB before depositing, e.g. if they’re not on EEB yet.</p>
+</dd></dl>
+
+<p class="rubric">Arguments</p>
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-python-m-mecadoi-batch-deposit-manuscript-arg-MANUSCRIPT_ID">
+<span id="cmdoption-python-m-mecadoi-batch-deposit-manuscript-arg-manuscript-id"></span><span class="sig-name descname"><span class="pre">MANUSCRIPT_ID</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-python-m-mecadoi-batch-deposit-manuscript-arg-MANUSCRIPT_ID" title="Permalink to this definition">¶</a></dt>
+<dd><p>Required argument</p>
+</dd></dl>
+
+<dl class="std option">
+<dt class="sig sig-object std" id="cmdoption-python-m-mecadoi-batch-deposit-manuscript-arg-PREPRINT_DOI">
+<span id="cmdoption-python-m-mecadoi-batch-deposit-manuscript-arg-preprint-doi"></span><span class="sig-name descname"><span class="pre">PREPRINT_DOI</span></span><span class="sig-prename descclassname"></span><a class="headerlink" href="#cmdoption-python-m-mecadoi-batch-deposit-manuscript-arg-PREPRINT_DOI" title="Permalink to this definition">¶</a></dt>
+<dd><p>Required argument</p>
 </dd></dl>
 
 </section>
@@ -262,6 +313,7 @@ and author replies of the manuscript to stdout.</p>
 <li class="toctree-l3"><a class="reference internal" href="#python-m-mecadoi">python -m mecadoi</a><ul>
 <li class="toctree-l4"><a class="reference internal" href="#python-m-mecadoi-batch">batch</a><ul>
 <li class="toctree-l5"><a class="reference internal" href="#python-m-mecadoi-batch-deposit">deposit</a></li>
+<li class="toctree-l5"><a class="reference internal" href="#python-m-mecadoi-batch-deposit-manuscript">deposit-manuscript</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#python-m-mecadoi-batch-parse">parse</a></li>
 <li class="toctree-l5"><a class="reference internal" href="#python-m-mecadoi-batch-prune">prune</a></li>
 </ul>
