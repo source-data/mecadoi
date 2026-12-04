@@ -4,26 +4,9 @@
 .. automodule:: mecadoi.crossref.peer_review
 
    
-   
-   
-
-   
-   
    .. rubric:: Functions
 
    .. autosummary::
    
       generate_peer_review_deposition
    
-   
-
-   
-   
-   
-
-   
-   
-   
-
-
-

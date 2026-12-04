@@ -4,20 +4,11 @@
 .. automodule:: mecadoi.article
 
    
-   
-   
-
-   
-   
    .. rubric:: Functions
 
    .. autosummary::
    
       from_meca_manuscript
-   
-   
-
-   
    
    .. rubric:: Classes
 
@@ -28,11 +19,3 @@
       Review
       RevisionRound
    
-   
-
-   
-   
-   
-
-
-

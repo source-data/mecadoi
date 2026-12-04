@@ -1,20 +1,17 @@
-
 <!DOCTYPE html>
 
-<html lang="en">
+<html lang="en" data-content_root="./">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="generator" content="Docutils 0.19: https://docutils.sourceforge.io/" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
 
     <title>MECADOI workflow &#8212; MECADOI  documentation</title>
-    <link rel="stylesheet" type="text/css" href="_static/pygments.css" />
-    <link rel="stylesheet" type="text/css" href="_static/alabaster.css" />
-    <script data-url_root="./" id="documentation_options" src="_static/documentation_options.js"></script>
-    <script src="_static/jquery.js"></script>
-    <script src="_static/underscore.js"></script>
-    <script src="_static/_sphinx_javascript_frameworks_compat.js"></script>
-    <script src="_static/doctools.js"></script>
-    <script src="_static/sphinx_highlight.js"></script>
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=5ecbeea2" />
+    <link rel="stylesheet" type="text/css" href="_static/basic.css?v=b08954a9" />
+    <link rel="stylesheet" type="text/css" href="_static/alabaster.css?v=27fed22d" />
+    <script src="_static/documentation_options.js?v=5929fcd5"></script>
+    <script src="_static/doctools.js?v=fd6eb6e6"></script>
+    <script src="_static/sphinx_highlight.js?v=6ffebe34"></script>
     <link rel="index" title="Index" href="genindex.html" />
     <link rel="search" title="Search" href="search.html" />
     <link rel="next" title="Project Background" href="project.html" />
@@ -22,8 +19,9 @@
    
   <link rel="stylesheet" href="_static/custom.css" type="text/css" />
   
+
   
-  <meta name="viewport" content="width=device-width, initial-scale=0.9, maximum-scale=0.9" />
+  
 
   </head><body>
   
@@ -36,7 +34,7 @@
           <div class="body" role="main">
             
   <section id="mecadoi-workflow">
-<h1>MECADOI workflow<a class="headerlink" href="#mecadoi-workflow" title="Permalink to this heading">¶</a></h1>
+<h1>MECADOI workflow<a class="headerlink" href="#mecadoi-workflow" title="Link to this heading">¶</a></h1>
 <p>Here’s an outline of the workflow that is used to deposit Review Commons reviews to Crossref:</p>
 <ol class="arabic simple">
 <li><p>An author triggers export in eJP &amp; eJP sends a MECA archive to our FTP server.</p></li>
@@ -56,35 +54,35 @@
 <li><p>Verify that the depositions are being processed correctly (out of band, through emails from Crossref).</p></li>
 </ol>
 <section id="provisioning-the-workflow-on-a-server">
-<h2>Provisioning the workflow on a server<a class="headerlink" href="#provisioning-the-workflow-on-a-server" title="Permalink to this heading">¶</a></h2>
+<h2>Provisioning the workflow on a server<a class="headerlink" href="#provisioning-the-workflow-on-a-server" title="Link to this heading">¶</a></h2>
 <p>The <cite>provisioning</cite> directory provides tools to install MECADOI on an existing server and set up the workflow described above. Ansible is used to automate the setup.</p>
 <p>The directories used for syncing are <cite>ejp/</cite> on the FTP storage box, <cite>/home/mecadoi/storage-box-local</cite> on the server, and the S3 bucket <cite>mecadoi-archives</cite>.</p>
 <p>See the <cite>provisioning/provision.yml</cite> file for more details.</p>
 <section id="requirements">
-<h3>Requirements<a class="headerlink" href="#requirements" title="Permalink to this heading">¶</a></h3>
+<h3>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">¶</a></h3>
 <ol class="arabic simple">
 <li><p>An FTP server: must be accessible via SSH under the hostname <cite>mecadoi-ftp</cite></p></li>
-<li><p>A Debian 11 server: must be accessible via SSH under the hostname <cite>mecadoi</cite> with the <cite>root</cite> user</p></li>
+<li><p>A Debian 13 server: must be accessible via SSH under the hostname <cite>mecadoi</cite> with the <cite>root</cite> user</p></li>
 <li><p>An S3 bucket with the name <cite>mecadoi-archives</cite> and the credentials for an AWS user account with write permissions to that bucket.</p></li>
-<li><p>On your local machine: <cite>python</cite> (&gt;= 3.9), <cite>pip</cite></p></li>
+<li><p>On your local machine: <cite>python</cite> (&gt;= 3.13), <cite>pip</cite></p></li>
 </ol>
 </section>
 <section id="provisioning">
-<h3>Provisioning<a class="headerlink" href="#provisioning" title="Permalink to this heading">¶</a></h3>
+<h3>Provisioning<a class="headerlink" href="#provisioning" title="Link to this heading">¶</a></h3>
 <p>Switch to the <cite>provisioning</cite> directory on your local machine:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span> provisioning
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span><span class="nb">cd</span><span class="w"> </span>provisioning
 </pre></div>
 </div>
 <p>Install Ansible &amp; any other dependencies on your local machine:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip install -r requirements.txt
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>pip<span class="w"> </span>install<span class="w"> </span>-r<span class="w"> </span>requirements.txt
 </pre></div>
 </div>
 <p>Run the provisioning playbook on your local machine:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ansible-playbook -i inventory provision.yml
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ansible-playbook<span class="w"> </span>-i<span class="w"> </span>inventory<span class="w"> </span>provision.yml
 </pre></div>
 </div>
 <p>Configure the credentials for the AWS CLI on the server:</p>
-<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh mecadoi@mecadoi -- aws configure
+<div class="highlight-bash notranslate"><div class="highlight"><pre><span></span>ssh<span class="w"> </span>mecadoi@mecadoi<span class="w"> </span>--<span class="w"> </span>aws<span class="w"> </span>configure
 </pre></div>
 </div>
 <p>The credentials need write access to the <cite>mecadoi-archives</cite> bucket.</p>
@@ -97,7 +95,7 @@
           
         </div>
       </div>
-      <div class="sphinxsidebar" role="navigation" aria-label="main navigation">
+      <div class="sphinxsidebar" role="navigation" aria-label="Main">
         <div class="sphinxsidebarwrapper">
 <h1 class="logo"><a href="index.html">MECADOI</a></h1>
 
@@ -108,7 +106,16 @@
 
 
 
-<h3>Navigation</h3>
+
+<search id="searchbox" style="display: none" role="search">
+    <div class="searchformwrapper">
+    <form class="search" action="search.html" method="get">
+      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Search"/>
+      <input type="submit" value="Go" />
+    </form>
+    </div>
+</search>
+<script>document.getElementById('searchbox').style.display = "block"</script><h3>Navigation</h3>
 <ul class="current">
 <li class="toctree-l1"><a class="reference internal" href="installation.html">Installation</a></li>
 <li class="toctree-l1"><a class="reference internal" href="configuration.html">Configuration</a></li>
@@ -134,16 +141,6 @@
   </ul></li>
 </ul>
 </div>
-<div id="searchbox" style="display: none" role="search">
-  <h3 id="searchlabel">Quick search</h3>
-    <div class="searchformwrapper">
-    <form class="search" action="search.html" method="get">
-      <input type="text" name="q" aria-labelledby="searchlabel" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"/>
-      <input type="submit" value="Go" />
-    </form>
-    </div>
-</div>
-<script>document.getElementById('searchbox').style.display = "block"</script>
 
 
 
@@ -157,11 +154,11 @@
       <div class="clearer"></div>
     </div>
     <div class="footer">
-      &copy;2022, SourceData.
+      &#169;2022, SourceData.
       
       |
-      Powered by <a href="http://sphinx-doc.org/">Sphinx 5.3.0</a>
-      &amp; <a href="https://github.com/bitprophet/alabaster">Alabaster 0.7.12</a>
+      Powered by <a href="https://www.sphinx-doc.org/">Sphinx 9.2.0</a>
+      &amp; <a href="https://alabaster.readthedocs.io">Alabaster 1.0.0</a>
       
       |
       <a href="_sources/workflow.rst.txt"

@@ -4,15 +4,6 @@
 .. automodule:: mecadoi.db
 
    
-   
-   
-
-   
-   
-   
-
-   
-   
    .. rubric:: Classes
 
    .. autosummary::
@@ -23,11 +14,3 @@
       UsedDoi
       Yaml
    
-   
-
-   
-   
-   
-
-
-

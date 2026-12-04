@@ -4,7 +4,7 @@ Installation
 Requirements
 ------------
 
-- ``python3`` >= 3.9
+- ``python3`` >= 3.13
 - ``pip``
 
 For creating DOIs with Crossref:
