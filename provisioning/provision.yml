@@ -12,6 +12,8 @@
     batch_dir: '{{ sync_user_home_dir }}/batch'
     logs_dir: '{{ sync_user_home_dir }}/logs'
     s3_bucket_name: mecadoi-archives
+    # Recipient of the batch command output mails. Placeholder: set your address.
+    report_email: you@example.org
     # Debian 13's default Python
     python_bin: python3.13
 

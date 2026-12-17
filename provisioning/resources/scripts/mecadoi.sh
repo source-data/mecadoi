@@ -11,7 +11,7 @@ set -o pipefail
 batch_dir="{{ batch_dir }}"
 code_dir="{{ code_dir }}"
 logs_dir="{{ logs_dir }}"
-recipient_email="thomas.eidens@embo.org"
+recipient_email="{{ report_email }}"
 sync_dir="{{ sync_dir }}"
 s3_bucket_name="{{ s3_bucket_name }}"
 
