@@ -27,6 +27,12 @@ The directories used for syncing are `ejp/` on the FTP storage box, `/home/mecad
 
 See the `provisioning/provision.yml` file for more details.
 
+The files in this repository hold placeholders for site-specific values. Fill them in before provisioning:
+
+#. `provisioning/resources/.ssh/authorized_keys`: the public SSH keys allowed to log in as the `mecadoi` user and to the storage box.
+#. `provisioning/resources/.ssh/config` and `known_hosts`: the storage box account and its host keys.
+#. `report_email` in `provisioning/provision.yml`: the recipient of the batch command output mails.
+
 Requirements
 ^^^^^^^^^^^^
 

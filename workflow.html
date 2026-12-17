@@ -58,6 +58,12 @@
 <p>The <cite>provisioning</cite> directory provides tools to install MECADOI on an existing server and set up the workflow described above. Ansible is used to automate the setup.</p>
 <p>The directories used for syncing are <cite>ejp/</cite> on the FTP storage box, <cite>/home/mecadoi/storage-box-local</cite> on the server, and the S3 bucket <cite>mecadoi-archives</cite>.</p>
 <p>See the <cite>provisioning/provision.yml</cite> file for more details.</p>
+<p>The files in this repository hold placeholders for site-specific values. Fill them in before provisioning:</p>
+<ol class="arabic simple">
+<li><p><cite>provisioning/resources/.ssh/authorized_keys</cite>: the public SSH keys allowed to log in as the <cite>mecadoi</cite> user and to the storage box.</p></li>
+<li><p><cite>provisioning/resources/.ssh/config</cite> and <cite>known_hosts</cite>: the storage box account and its host keys.</p></li>
+<li><p><cite>report_email</cite> in <cite>provisioning/provision.yml</cite>: the recipient of the batch command output mails.</p></li>
+</ol>
 <section id="requirements">
 <h3>Requirements<a class="headerlink" href="#requirements" title="Link to this heading">¶</a></h3>
 <ol class="arabic simple">
